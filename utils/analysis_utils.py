@@ -3,7 +3,6 @@ import seaborn as sns
 import numpy as np
 import matplotlib.pyplot as plt
 
-# É necessário instalar o pacote jinja2 (pip install jinja2)
 def df_summary_report(df):
     """
     Descreve valores estatísticos da dataframe.
@@ -82,50 +81,63 @@ def df_summary_report(df):
     )
     return styled
 #----------------------------------------------------------------------------------------------------------------------
-# Gráfico dados ausentes
-def plot_missing_values(df):
+def plot_missing_values(df, cor="#BD2A2E", figsize=(10, 6)):
     """
     Plota a proporção de valores ausentes (%) por coluna em um DataFrame.
+
+    Considera apenas as colunas com pelo menos um valor ausente, ordenadas
+    de forma crescente (a coluna com maior ausência aparece no topo do gráfico).
+    Se nenhuma coluna tiver valores ausentes, exibe uma mensagem e não plota.
 
     Parâmetros
     ----------
     df : pd.DataFrame
         DataFrame a ser analisado.
+    cor : str, opcional
+        Cor das barras, em qualquer formato aceito pelo matplotlib
+        (padrão: "#BD2A2E").
+    figsize : tuple, opcional
+        Tamanho da figura em polegadas, no formato (largura, altura)
+        (padrão: (10, 6)).
+
     Retorno
     -------
     pd.Series
-        Série com o percentual de valores ausentes por coluna.
+        Percentual de valores ausentes por coluna (0 a 100), ordenado de
+        forma crescente e contendo apenas colunas com ausência. Retorna uma
+        Series vazia caso não haja valores ausentes.
     """
 
-    # Colunas com valores ausentes
-    colunas_vazias = df.columns[df.isnull().any()]
+    # Percentual de ausência apenas das colunas que têm algum valor ausente
+    dados_ausentes = df.isnull().mean() * 100
+    dados_ausentes = dados_ausentes[dados_ausentes > 0].sort_values()
 
     # Tratamento de erro
-    if len(colunas_vazias) == 0:
+    if dados_ausentes.empty:
         print("Nenhuma coluna com valores ausentes encontrada.")
         return pd.Series(dtype=float)
 
-    # Percentual de valores ausentes
-    dados_ausentes = ((df[colunas_vazias].isnull().sum() / len(df)) * 100).sort_values()
-    
     # Plot
-    plt.figure(figsize=(10,6))
-    plt.barh(dados_ausentes.index, dados_ausentes.values, color = "#BD2A2E")
-    plt.title('Proporção de Valores Vazios por Coluna (%)', fontsize=16, fontweight='bold')
-    plt.xlabel('Percentual de Ausência (%)', fontsize=14)
-    plt.ylabel('Colunas', fontsize=14)
-    plt.grid(axis='x', linestyle='--', alpha=0.6)
+    fig, ax = plt.subplots(figsize=figsize)
+    barras = ax.barh(dados_ausentes.index, dados_ausentes.values, color=cor)
+
+    # Rótulos nas barras
+    ax.bar_label(barras, fmt="%.2f%%", padding=4, fontsize=10)
+
+    # Título e eixos
+    ax.set_title("Proporção de Valores Vazios por Coluna (%)", fontsize=16, fontweight="bold")
+    ax.set_xlabel("Percentual de Ausência (%)", fontsize=14)
+    ax.set_ylabel("Colunas", fontsize=14)
+
+    # Margem à direita para o rótulo da maior barra não ser cortado
+    ax.set_xlim(0, dados_ausentes.max() * 1.15)
+
+    # Grade atrás das barras e sem bordas desnecessárias
+    ax.grid(axis="x", linestyle="--", alpha=0.6)
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False)
+
     plt.tight_layout()
-
-    for i, valor in enumerate(dados_ausentes.values):
-        plt.text(
-            valor + 0.1,
-            i,
-            f'{valor:.2f}%',
-            va='center',
-            fontsize=10
-        )
-
     plt.show()
 #----------------------------------------------------------------------------------------
 def plot_proportion_bar(df, columns, palette):
