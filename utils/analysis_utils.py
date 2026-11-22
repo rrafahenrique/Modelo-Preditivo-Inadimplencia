@@ -407,25 +407,25 @@ def plot_inadimplencia(df):
     #---------------------Gráfico 1---------------------------------------------
     seg_inadimplencia = df.groupby("SEGMENTO_INDUSTRIAL")["Inadimplente"].value_counts().unstack()
 
-    x = np.arange(len(seg_inadimplencia.index))
-    largura = 0.35
+    seg_inadimplencia = seg_inadimplencia[1]/seg_inadimplencia.sum(axis=1)*100
 
-    axes[0].bar(x - largura/2, seg_inadimplencia[0], largura, label='Adimplente', color="#008F8C")
-    axes[0].bar(x + largura/2, seg_inadimplencia[1], largura, label='Inadimplente', color="#D92525")
+    x = np.arange(len(seg_inadimplencia.index))
+
+    axes[0].bar(x, seg_inadimplencia, width=0.5, color="#D92525", label="Inadimplência")
 
     axes[0].set_xticks(x)
     axes[0].set_xticklabels(seg_inadimplencia.index)
 
     axes[0].set_title('Inadimplência por Segmento Industrial')
     axes[0].set_xlabel('Segmento')
-    axes[0].set_ylabel('Quantidade')
+    axes[0].set_ylabel('Percentual')
 
     axes[0].legend()
 
     # Adicionar valores nas barras
     for p in axes[0].patches:
         axes[0].annotate(
-            f'{int(p.get_height())}',                # valor
+            f'{p.get_height():.2f}%',                # valor
             (p.get_x() + p.get_width() / 2, p.get_height()),  # posição
             ha='center',
             va='bottom',
@@ -435,25 +435,24 @@ def plot_inadimplencia(df):
     #------------------Gráfico 2-----------------------------------------------
     taxa = df.groupby("TAXA")["Inadimplente"].value_counts().unstack()
 
-    x = np.arange(len(taxa.index))
-    largura = 0.35
+    taxa = taxa[1]/taxa.sum(axis=1)*100
 
-    axes[1].bar(x - largura/2, taxa[0], largura, label='Adimplente', color="#008F8C")
-    axes[1].bar(x + largura/2, taxa[1], largura, label='Inadimplente', color="#D92525")
+    x = np.arange(len(taxa.index))
+
+    axes[1].bar(x, taxa, width=0.5, color="#D92525", label="Inadimplência")
 
     axes[1].set_xticks(x)
     axes[1].set_xticklabels(taxa.index)
 
     axes[1].set_title('Indimplência por Taxa')
     axes[1].set_xlabel('Taxa de Juros')
-    axes[1].set_ylabel('Quantidade')
 
     axes[1].legend()
 
     # Adicionar valores nas barras
     for p in axes[1].patches:
         axes[1].annotate(
-            f'{int(p.get_height())}',                # valor
+            f'{p.get_height():.2f}%',                # valor
             (p.get_x() + p.get_width() / 2, p.get_height()),  # posição
             ha='center',
             va='bottom',
@@ -463,25 +462,24 @@ def plot_inadimplencia(df):
     #----------------Gráfico 3----------------------------------------------
     porte_inadimplencia = df.groupby("PORTE")["Inadimplente"].value_counts().unstack()
 
-    x = np.arange(len(porte_inadimplencia.index))
-    largura = 0.35
+    porte_inadimplencia = porte_inadimplencia[1]/porte_inadimplencia.sum(axis=1)*100
 
-    axes[2].bar(x - largura/2, porte_inadimplencia[0], largura, label='Adimplente', color="#008F8C")
-    axes[2].bar(x + largura/2, porte_inadimplencia[1], largura, label='Inadimplente', color="#D92525")
+    x = np.arange(len(porte_inadimplencia.index))
+
+    axes[2].bar(x, porte_inadimplencia, width=0.5, color="#D92525", label="Inadimplência")
 
     axes[2].set_xticks(x)
     axes[2].set_xticklabels(porte_inadimplencia.index)
 
     axes[2].set_title('Inadimplência por Porte da Empresa')
     axes[2].set_xlabel('Porte')
-    axes[2].set_ylabel('Quantidade')
 
     axes[2].legend()
 
     # Adicionar valores nas barras
     for p in axes[2].patches:
         axes[2].annotate(
-            f'{int(p.get_height())}',                # valor
+            f'{p.get_height():.2f}%',                # valor
             (p.get_x() + p.get_width() / 2, p.get_height()),  # posição
             ha='center',
             va='bottom',
@@ -490,4 +488,5 @@ def plot_inadimplencia(df):
 
     plt.tight_layout()
     plt.show()
+
 
