@@ -75,7 +75,7 @@ Após o tratamento, foi realizada uma **análise exploratória**, com foco na di
 
 Além disso, foi conduzida uma **análise detalhada da variável target**, com o objetivo de identificar padrões e tendências relevantes, contribuindo para a geração de insights e suporte às etapas seguintes do projeto.
 
-![graficos_churned](img/dados_churned.png)
+![graficos_churned](img/dados_inadimplencia.png)
 
 Para facilitar o fluxo de trabalho na pasta `data-processed` estão localizados os dados limpos, transformados e prontos para uso.
 
