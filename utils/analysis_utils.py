@@ -3,7 +3,6 @@ import seaborn as sns
 import numpy as np
 import matplotlib.pyplot as plt
 
-# É necessário instalar o pacote jinja2 (pip install jinja2)
 def df_summary_report(df):
     """
     Descreve valores estatísticos da dataframe.
@@ -82,53 +81,60 @@ def df_summary_report(df):
     )
     return styled
 #----------------------------------------------------------------------------------------------------------------------
-# Gráfico dados ausentes
 def plot_missing_values(df):
     """
     Plota a proporção de valores ausentes (%) por coluna em um DataFrame.
+
+    Considera apenas as colunas com pelo menos um valor ausente, ordenadas
+    de forma crescente. Se nenhuma coluna tiver valores ausentes, exibe 
+    uma mensagem e não plota.
 
     Parâmetros
     ----------
     df : pd.DataFrame
         DataFrame a ser analisado.
+
     Retorno
     -------
     pd.Series
-        Série com o percentual de valores ausentes por coluna.
+        Percentual de valores ausentes por coluna (0 a 100), ordenado de
+        forma crescente e contendo apenas colunas com ausência. Retorna uma
+        Series vazia caso não haja valores ausentes.
     """
 
-    # Colunas com valores ausentes
-    colunas_vazias = df.columns[df.isnull().any()]
+    # Percentual de ausência apenas das colunas que têm algum valor ausente
+    dados_ausentes = df.isnull().mean() * 100
+    dados_ausentes = dados_ausentes[dados_ausentes > 0].sort_values()
 
     # Tratamento de erro
-    if len(colunas_vazias) == 0:
+    if dados_ausentes.empty:
         print("Nenhuma coluna com valores ausentes encontrada.")
         return pd.Series(dtype=float)
 
-    # Percentual de valores ausentes
-    dados_ausentes = ((df[colunas_vazias].isnull().sum() / len(df)) * 100).sort_values()
-    
     # Plot
-    plt.figure(figsize=(10,6))
-    plt.barh(dados_ausentes.index, dados_ausentes.values, color = "#BD2A2E")
-    plt.title('Proporção de Valores Vazios por Coluna (%)', fontsize=16, fontweight='bold')
-    plt.xlabel('Percentual de Ausência (%)', fontsize=14)
-    plt.ylabel('Colunas', fontsize=14)
-    plt.grid(axis='x', linestyle='--', alpha=0.6)
+    fig, ax = plt.subplots(figsize=(10, 6))
+    barras = ax.barh(dados_ausentes.index, dados_ausentes.values, color="#BD2A2E")
+
+    # Rótulos nas barras
+    ax.bar_label(barras, fmt="%.2f%%", padding=4, fontsize=10)
+
+    # Título e eixos
+    ax.set_title("Proporção de Valores Vazios por Coluna (%)", fontsize=16, fontweight="bold")
+    ax.set_xlabel("Percentual de Ausência (%)", fontsize=14)
+    ax.set_ylabel("Colunas", fontsize=14)
+
+    # Margem à direita para o rótulo da maior barra não ser cortado
+    ax.set_xlim(0, dados_ausentes.max() * 1.15)
+
+    # Grade atrás das barras e sem bordas desnecessárias
+    ax.grid(axis="x", linestyle="--", alpha=0.6)
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False)
+
     plt.tight_layout()
-
-    for i, valor in enumerate(dados_ausentes.values):
-        plt.text(
-            valor + 0.1,
-            i,
-            f'{valor:.2f}%',
-            va='center',
-            fontsize=10
-        )
-
     plt.show()
 #----------------------------------------------------------------------------------------
-def plot_proportion_bar(df, columns, palette):
+def plot_proportion_bar(df, columns):
     """
     Plota gráficos de barras com o percentual de uma variável categórica.
 
@@ -160,7 +166,7 @@ def plot_proportion_bar(df, columns, palette):
         ax.bar(
             proportions.index.astype(str),
             proportions.values,
-            color=palette[:len(proportions)]
+            color="#00898A"
         )
 
         ax.set_title(f"Proporção do {column} (%)",fontsize=14,fontweight='bold')
@@ -181,12 +187,10 @@ def plot_proportion_bar(df, columns, palette):
 
     plt.tight_layout()
     plt.show()
-#---------------------------------------------------------------------------------
-def plot_mean_and_distribution(df, coluna1, coluna2):
+#----------------------------------------------------------------------------------------
+def plot_distribution(df, coluna1, coluna2):
     """
-    Plota lado a lado:
-    1) Gráfico de barras com a média
-    2) Boxplot com a distribuição dos valores
+    Plota o boxplot de uma variável numérica por grupo categórico.
 
     Parâmetros
     ----------
@@ -202,41 +206,23 @@ def plot_mean_and_distribution(df, coluna1, coluna2):
         Série com a média por categoria.
     """
 
-    # Cálculo da média
-    mean_values = df.groupby(coluna1)[coluna2].mean()
-    
-    palette = ["#008F8C" ,"#015958", "#023535"]
-    palette_invertida = ["#023535","#015958", "#008F8C"]
-
     # Criação da figura
-    fig, axes = plt.subplots(1, 2, figsize=(20, 6))
+    fig, ax = plt.subplots(figsize=(12, 6))
     plt.style.use('ggplot')
 
-    # -------- Gráfico de barras --------
-    axes[0].bar(mean_values.index.astype(str), mean_values.values, color = palette)
-
-    axes[0].set_title("Média de Funcionários por Tamanho da Empresa", fontsize=14, fontweight='bold')
-    axes[0].set_xlabel(coluna1)
-    axes[0].set_ylabel(f'Média de {coluna2}')
-    axes[0].grid(axis='y', linestyle='--', alpha=0.7)
-
-    for i, valor in enumerate(mean_values.values):
-        axes[0].text(
-            i,
-            valor + (mean_values.max() * 0.02),
-            f'{valor:.2f}',
-            ha='center',
-            fontsize=10,
-            fontweight='bold'
-        )
-
     # -------- Boxplot --------
-    sns.boxplot(x=coluna1, y=coluna2, data=df, palette=palette_invertida, ax=axes[1])
-
-    axes[1].set_title("Distribuição de Funcionários por Tamanho de Empresa", fontsize=14, fontweight='bold')
-    axes[1].set_xlabel(coluna1)
-    axes[1].set_ylabel(coluna2)
-    axes[1].grid(axis='y', linestyle='--', alpha=0.7)
+    sns.boxplot(x=coluna1, y=coluna2, data=df, color="#00898A", ax=ax)
+    
+    # Configurações de título, eixos e grade aplicadas diretamente ao 'ax'
+    ax.set_title(
+        'Distribuição de Funcionários por Tamanho de Empresa',
+        fontsize=14,
+        fontweight='bold',
+    )
+    ax.set_title("Distribuição de Funcionários por Tamanho de Empresa", fontsize=14, fontweight='bold')
+    ax.set_xlabel(coluna1)
+    ax.set_ylabel(coluna2)
+    ax.grid(axis='y', linestyle='--', alpha=0.7)
 
     plt.tight_layout()
     plt.show()
@@ -254,7 +240,7 @@ def plot_segmento_por_porte(df):
     
     # Agrupamento e cálculo percentual
     porte_por_seg = (df.groupby("PORTE")["SEGMENTO_INDUSTRIAL"].value_counts(normalize=True).mul(100))
-    palette = ["#008F8C" ,"#015958", "#023535",]
+    palette = ["#00898A", "#E69F00", "#4F74E6"]
 
     df_plot = porte_por_seg.unstack() # Converte MultiIndex para tabela
 
@@ -302,7 +288,45 @@ def plot_segmento_por_porte(df):
     plt.tight_layout()
 
     plt.show()
-    #----------------------------------------------------------------------------------
+#----------------------------------------------------------------------------------
+def plot_distribuicao_alvo(df, alvo):
+    """
+    Plota a proporção de cada classe da variável alvo binária.
+
+    Parâmetros
+    ----------
+    df : pd.DataFrame
+        DataFrame de entrada.
+    alvo : str
+        Coluna binária (0/1) a ser analisada.
+
+    """
+    # Rótulo e cor de cada classe
+    rotulos = {0: "Adimplente", 1: "Inadimplente"}
+    cores = {0: "#00898A", 1: "#BD2A2E"}
+
+    contagem = df[alvo].value_counts().sort_index()
+    prop = contagem / contagem.sum() * 100
+
+    fig, ax = plt.subplots(figsize=(7, 6))
+    barras = ax.bar(
+        [rotulos[i] for i in prop.index],
+        prop.values,
+        color=[cores[i] for i in prop.index],
+    )
+
+    ax.bar_label(barras, fmt="%.1f%%", padding=4, fontsize=11)
+
+    ax.set_title("Distribuição da Inadimplência (%)", fontsize=14, fontweight="bold")
+    ax.set_ylabel("Proporção (%)", fontsize=12)
+    ax.set_ylim(0, 100)
+    ax.grid(axis="y", linestyle="--", alpha=0.6)
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False)
+
+    plt.tight_layout()
+    plt.show()
+#---------------------------------------------------------------------------------
 def plot_pagamento(df):
     """
     Plota lado a lado:
@@ -356,10 +380,10 @@ def plot_pagamento(df):
     plt.tight_layout()
     plt.show()
 #------------------------------------------------------------------------------------------
-def plot_churned(df):
+def plot_inadimplencia(df):
     """
     Plota lado a lado:
-    São 3 gráficos de barras que representam o churned em relação: Segmento industrial,
+    São 3 gráficos de barras que representam a inadimplência em relação: Segmento industrial,
     taxa e porte da empresa
 
     Parâmetros
@@ -375,27 +399,27 @@ def plot_churned(df):
     plt.style.use('ggplot')
 
     #---------------------Gráfico 1---------------------------------------------
-    seg_churned = df.groupby("SEGMENTO_INDUSTRIAL")["Churned"].value_counts().unstack()
+    seg_inadimplencia = df.groupby("SEGMENTO_INDUSTRIAL")["Inadimplente"].value_counts().unstack()
 
-    x = np.arange(len(seg_churned.index))
-    largura = 0.35
+    seg_inadimplencia = seg_inadimplencia[1]/seg_inadimplencia.sum(axis=1)*100
 
-    axes[0].bar(x - largura/2, seg_churned[0], largura, label='Não Churn', color="#008F8C")
-    axes[0].bar(x + largura/2, seg_churned[1], largura, label='Churn', color="#D92525")
+    x = np.arange(len(seg_inadimplencia.index))
+
+    axes[0].bar(x, seg_inadimplencia, width=0.5, color="#D92525", label="Inadimplência")
 
     axes[0].set_xticks(x)
-    axes[0].set_xticklabels(seg_churned.index)
+    axes[0].set_xticklabels(seg_inadimplencia.index)
 
-    axes[0].set_title('Churn por Segmento Industrial')
+    axes[0].set_title('Inadimplência por Segmento Industrial')
     axes[0].set_xlabel('Segmento')
-    axes[0].set_ylabel('Quantidade')
+    axes[0].set_ylabel('Percentual')
 
     axes[0].legend()
 
     # Adicionar valores nas barras
     for p in axes[0].patches:
         axes[0].annotate(
-            f'{int(p.get_height())}',                # valor
+            f'{p.get_height():.2f}%',                # valor
             (p.get_x() + p.get_width() / 2, p.get_height()),  # posição
             ha='center',
             va='bottom',
@@ -403,27 +427,26 @@ def plot_churned(df):
         )
 
     #------------------Gráfico 2-----------------------------------------------
-    taxa_churned = df.groupby("TAXA")["Churned"].value_counts().unstack()
+    taxa = df.groupby("TAXA")["Inadimplente"].value_counts().unstack()
 
-    x = np.arange(len(taxa_churned.index))
-    largura = 0.35
+    taxa = taxa[1]/taxa.sum(axis=1)*100
 
-    axes[1].bar(x - largura/2, taxa_churned[0], largura, label='Não Churn', color="#008F8C")
-    axes[1].bar(x + largura/2, taxa_churned[1], largura, label='Churn', color="#D92525")
+    x = np.arange(len(taxa.index))
+
+    axes[1].bar(x, taxa, width=0.5, color="#D92525", label="Inadimplência")
 
     axes[1].set_xticks(x)
-    axes[1].set_xticklabels(taxa_churned.index)
+    axes[1].set_xticklabels(taxa.index)
 
-    axes[1].set_title('Churn por Taxa')
-    axes[1].set_xlabel('Segmento')
-    axes[1].set_ylabel('Quantidade')
+    axes[1].set_title('Indimplência por Taxa')
+    axes[1].set_xlabel('Taxa de Juros')
 
     axes[1].legend()
 
     # Adicionar valores nas barras
     for p in axes[1].patches:
         axes[1].annotate(
-            f'{int(p.get_height())}',                # valor
+            f'{p.get_height():.2f}%',                # valor
             (p.get_x() + p.get_width() / 2, p.get_height()),  # posição
             ha='center',
             va='bottom',
@@ -431,27 +454,26 @@ def plot_churned(df):
         )
 
     #----------------Gráfico 3----------------------------------------------
-    porte_churned = df.groupby("PORTE")["Churned"].value_counts().unstack()
+    porte_inadimplencia = df.groupby("PORTE")["Inadimplente"].value_counts().unstack()
 
-    x = np.arange(len(porte_churned.index))
-    largura = 0.35
+    porte_inadimplencia = porte_inadimplencia[1]/porte_inadimplencia.sum(axis=1)*100
 
-    axes[2].bar(x - largura/2, porte_churned[0], largura, label='Não Churn', color="#008F8C")
-    axes[2].bar(x + largura/2, porte_churned[1], largura, label='Churn', color="#D92525")
+    x = np.arange(len(porte_inadimplencia.index))
+
+    axes[2].bar(x, porte_inadimplencia, width=0.5, color="#D92525", label="Inadimplência")
 
     axes[2].set_xticks(x)
-    axes[2].set_xticklabels(porte_churned.index)
+    axes[2].set_xticklabels(porte_inadimplencia.index)
 
-    axes[2].set_title('Churn por Porte da Empresa')
-    axes[2].set_xlabel('Segmento')
-    axes[2].set_ylabel('Quantidade')
+    axes[2].set_title('Inadimplência por Porte da Empresa')
+    axes[2].set_xlabel('Porte')
 
     axes[2].legend()
 
     # Adicionar valores nas barras
     for p in axes[2].patches:
         axes[2].annotate(
-            f'{int(p.get_height())}',                # valor
+            f'{p.get_height():.2f}%',                # valor
             (p.get_x() + p.get_width() / 2, p.get_height()),  # posição
             ha='center',
             va='bottom',
@@ -460,4 +482,5 @@ def plot_churned(df):
 
     plt.tight_layout()
     plt.show()
+
 
