@@ -36,19 +36,33 @@ A estrutura  de cada base é a seguinte:
 - `base_pagamentos_teste.csv`: contém as cobranças mais recentes, para as quais o modelo deve prever a probabilidade de inadimplência. Cada linha representa uma cobrança mensal, sem a informação de pagamento.
 
 # Estrutura do Projeto
-A estratégia utilizada neste projeto foi dividir em **dois arquivos .ipynb**, cada um abordando uma etapa:
+Para organizar o desenvolvimento do projeto, a análise foi dividida em **dois notebooks (`.ipynb`)**, cada um responsável por uma etapa específica do processo.
 
-1️⃣ **PARTE I**: Manipulação do dataset com o objetivo de tratar valores ausentes para viabilizar a análise exploratória dos dados e observação de insigths pela variável Churned. O processo foi conduzido da seguinte forma:
-- Identificação e contabilização dos dados ausentes;
-- Definição de estratégias para imputação dos valores faltantes, incluindo:
-    - Uso da mediana;
-    - Uso da média;
-- Realização da análise exploratória com o objetivo de compreender o comportamento das variáveis e extrair insights relevantes, os processos incluíram:
-    - Construção de gráficos e visualizações para facilitar a interpretação dos dados;
-    - Identificação de padrões, tendências e relações entre as variáveis;
-    - Análise da variável target.
+## 📘 PARTE I — Análise e Preparação dos Dados
+A primeira etapa teve como objetivo compreender a estrutura do dataset, identificar o significado de cada *feature* e realizar os tratamentos necessários para garantir a qualidade dos dados antes da modelagem. O trabalho foi dividido em três fases:
 
-> O código-fonte está disponível em: [link](https://github.com/rrafahenrique/Modelo-Preditivo-Inadimplencia/blob/main/notebooks/01-data_cleaning-eda.ipynb)
+### 1. Análise e tratamento das variáveis de data
+Inicialmente, foram analisadas as variáveis referentes às datas de emissão, vencimento e pagamento. Durante essa análise, foram identificadas inconsistências nos registros, como:
+- **27 registros** com data de vencimento anterior à data de emissão;
+- **27 registros** com prazo de vencimento superior a 365 dias;
+- **26 registros** com data de pagamento anterior à data de emissão;
+- **18 registros** com pagamentos realizados mais de 365 dias após a emissão.
+
+As inconsistências foram investigadas e tratadas de acordo com suas respectivas características, visando eliminar registros inválidos e preservar a confiabilidade da base de dados.
+
+### 2. Análise e tratamento dos dados ausentes
+Na segunda fase, foi realizado um levantamento dos valores ausentes nas variáveis do dataset. Para definir as estratégias de tratamento, foram consideradas as características de cada variável e sua possível relação com a inadimplência.
+
+Também foram realizadas análises estatísticas, incluindo testes de independência pelo **Qui-quadrado** e o cálculo do **V de Cramér**, com o objetivo de investigar possíveis associações entre a ausência de informações e a variável-alvo.
+
+A partir dos resultados obtidos, foram definidas estratégias específicas para o tratamento dos valores ausentes, incluindo exclusão de registros e imputação de valores, conforme a necessidade de cada variável.
+
+### 3. Análise Exploratória dos Dados (EDA)
+Na terceira fase, foi realizada uma análise exploratória com o objetivo de identificar padrões, tendências e possíveis relações entre as variáveis do dataset e o comportamento de pagamento das empresas.
+
+Essa etapa buscou extrair *insights* relevantes que pudessem contribuir para a compreensão dos fatores associados à inadimplência e auxiliar nas decisões das próximas etapas do projeto.
+
+> O código-fonte está disponível em: [link]()
 
 2️⃣ **PARTE II**: Desenvolvimento e avaliação dos modelos de Machine Learning com foco na previsão da inadimplência. Nesta etapa foram realizadas: 
 - Treinamento de modelos de classificação;
