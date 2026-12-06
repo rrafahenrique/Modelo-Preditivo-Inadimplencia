@@ -62,7 +62,7 @@ Na terceira fase, foi realizada uma análise exploratória com o objetivo de ide
 
 Essa etapa buscou extrair *insights* relevantes que pudessem contribuir para a compreensão dos fatores associados à inadimplência e auxiliar nas decisões das próximas etapas do projeto.
 
-> O código-fonte está disponível em: [link]()
+> O código-fonte está disponível em: [link](https://github.com/rrafahenrique/Modelo-Preditivo-Inadimplencia/blob/main/notebooks/01-data-analysis-preprocessing.ipynb)
 
 2️⃣ **PARTE II**: Desenvolvimento e avaliação dos modelos de Machine Learning com foco na previsão da inadimplência. Nesta etapa foram realizadas: 
 - Treinamento de modelos de classificação;
