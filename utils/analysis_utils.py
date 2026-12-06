@@ -81,24 +81,18 @@ def df_summary_report(df):
     )
     return styled
 #----------------------------------------------------------------------------------------------------------------------
-def plot_missing_values(df, cor="#BD2A2E", figsize=(10, 6)):
+def plot_missing_values(df):
     """
     Plota a proporção de valores ausentes (%) por coluna em um DataFrame.
 
     Considera apenas as colunas com pelo menos um valor ausente, ordenadas
-    de forma crescente (a coluna com maior ausência aparece no topo do gráfico).
-    Se nenhuma coluna tiver valores ausentes, exibe uma mensagem e não plota.
+    de forma crescente. Se nenhuma coluna tiver valores ausentes, exibe 
+    uma mensagem e não plota.
 
     Parâmetros
     ----------
     df : pd.DataFrame
         DataFrame a ser analisado.
-    cor : str, opcional
-        Cor das barras, em qualquer formato aceito pelo matplotlib
-        (padrão: "#BD2A2E").
-    figsize : tuple, opcional
-        Tamanho da figura em polegadas, no formato (largura, altura)
-        (padrão: (10, 6)).
 
     Retorno
     -------
@@ -118,8 +112,8 @@ def plot_missing_values(df, cor="#BD2A2E", figsize=(10, 6)):
         return pd.Series(dtype=float)
 
     # Plot
-    fig, ax = plt.subplots(figsize=figsize)
-    barras = ax.barh(dados_ausentes.index, dados_ausentes.values, color=cor)
+    fig, ax = plt.subplots(figsize=(10, 6))
+    barras = ax.barh(dados_ausentes.index, dados_ausentes.values, color="#BD2A2E")
 
     # Rótulos nas barras
     ax.bar_label(barras, fmt="%.2f%%", padding=4, fontsize=10)
