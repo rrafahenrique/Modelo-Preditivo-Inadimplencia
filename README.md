@@ -78,7 +78,7 @@ Essa etapa buscou extrair *insights* relevantes que pudessem contribuir para a c
 - Avaliação das métricas de desempenho;
 - Geração de probabilidades de inadimplência para novas cobranças.
 
-> O código-fonte está disponível em: [link](https://github.com/rrafahenrique/Modelo-Preditivo-Inadimplencia/blob/main/notebooks/02-model_analysis.ipynb) 
+> O código-fonte está disponível em: [link]() 
 
 # Resultados 📉
 
