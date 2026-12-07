@@ -64,6 +64,9 @@ Essa etapa buscou extrair *insights* relevantes que pudessem contribuir para a c
 
 > O código-fonte está disponível em: [link](https://github.com/rrafahenrique/Modelo-Preditivo-Inadimplencia/blob/main/notebooks/01-data-analysis-preprocessing.ipynb)
 
+
+## 📘 PARTE II — Treinamento e Avaliação do Modelo
+
 2️⃣ **PARTE II**: Desenvolvimento e avaliação dos modelos de Machine Learning com foco na previsão da inadimplência. Nesta etapa foram realizadas: 
 - Treinamento de modelos de classificação;
 - Validação e comparação dos modelos:
