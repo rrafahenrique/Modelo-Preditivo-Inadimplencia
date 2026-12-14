@@ -9,18 +9,14 @@ O cenário envolve o acompanhamento mensal do comportamento financeiro dos clien
 A partir desses dados, busca-se desenvolver uma solução de Machine Learning capaz de estimar a probabilidade de uma cobrança não ser paga dentro do prazo esperado.
 
 # Objetivo Principal
-Em operações de crédito e cobrança, identificar clientes com maior risco de atraso antes do vencimento ou do agravamento da situação permite que a empresa adote estratégias proativas, como priorização de contatos e ações de cobrança direcionadas.
-
 Desenvolver um **modelo preditivo** capaz de estimar a probabilidade de inadimplência de cobranças mensais feitas aos clientes. 
 
-> [!IMPORTANT]
-> 
-> 🚨 Neste projeto, um pagamento é considerado inadimplente se for realizado com **5 dias ou mais de atraso** em relação à data de vencimento. As previsões devem conter apenas a probabilidade de inadimplência (valores entre 0 e 1).
->
-> O resultado final será um arquivo `.csv` chamado `resultado_final.csv`, contendo exatamente as seguintes colunas:
-> - `ID_CLIENTE`
-> - `SAFRA_REF`
-> - `PROBABILIDADE_INADIMPLENCIA`
+Neste projeto, um pagamento é considerado inadimplente se for realizado com **5 dias ou mais de atraso** em relação à data de vencimento. As previsões devem conter apenas a probabilidade de inadimplência (valores entre 0 e 1).
+
+O resultado final será um arquivo `.csv` chamado `resultado_final.csv`, contendo exatamente as seguintes colunas:
+- `ID_CLIENTE`
+- `SAFRA_REF`
+- `PROBABILIDADE_INADIMPLENCIA`
 
 # Detalhes dos Dataset 📝
 Existem *quatro bases de dados* na pasta `data-raw` com informações sobre os clientes, o comportamento mensal e os registros de pagamentos. Essas bases foram extraídas de um sistema de cobrança e representam um cenário realista de operação. As tabelas se relacionam principalmente por duas chaves:
@@ -61,6 +57,19 @@ A partir dos resultados obtidos, foram definidas estratégias específicas para 
 Na terceira fase, foi realizada uma análise exploratória com o objetivo de identificar padrões, tendências e possíveis relações entre as variáveis do dataset e o comportamento de pagamento das empresas.
 
 Essa etapa buscou extrair *insights* relevantes que pudessem contribuir para a compreensão dos fatores associados à inadimplência e auxiliar nas decisões das próximas etapas do projeto.
+
+### 4. Análise da Variável Alvo
+Nesta etapa, o objetivo foi compreender o comportamento da inadimplência, identificando sua distribuição, seus padrões e suas tendências ao longo do período analisado.
+
+As principais descobertas foram:
+- **75% dos pagamentos** foram realizados **até a data de vencimento**;
+- A distribuição da variável **Inadimplente é desbalanceada**;
+- Os **adimplentes** apresentam atraso máximo de **4 dias**, enquanto os **inadimplentes** possuem atraso mínimo de **5 dias**;
+- O **dia 05 do mês** concentra a maior quantidade de vencimentos;
+- A **segunda-feira** apresenta a maior concentração de vencimentos;
+- O **setor de Serviços** apresenta a **maior taxa de inadimplência**, com **8,22%**;
+- As **Pequenas Empresas** apresentam a **maior taxa de inadimplência** por porte, com **9,19%**;
+- Na análise temporal da inadimplência entre **2018 e 2021**, foram identificados três períodos de pico: **janeiro e março de 2020**, além de **setembro de 2021**.
 
 > O código-fonte está disponível em: [link](https://github.com/rrafahenrique/Modelo-Preditivo-Inadimplencia/blob/main/notebooks/01-data-analysis-preprocessing.ipynb)
 
